@@ -1,16 +1,11 @@
 import * as Phaser from "phaser";
 
-
 export function _startGame() {
     const config = {
         type: Phaser.AUTO,
         width: window.innerWidth,
         height: window.innerHeight,
-        scene: {
-            preload,
-            create,
-            update
-        }
+        scene: [WorldScene, PortScene] // список сцен
     };
 
     new Phaser.Game(config);
@@ -18,7 +13,7 @@ export function _startGame() {
 
 // ================== Данные ==================
 let currentCity = null;
-let player = null;       
+let player = null;
 let lastUpdateTime = 0;
 
 const cities = [
@@ -27,64 +22,101 @@ const cities = [
     {name: 'Нью-Йорк', x: 100, y: 200},
 ];
 
-// ================== preload ==================
-function preload() {
-    this.load.image('map', 'assets/map.jpg');
-    this.load.image('city', 'assets/city.png');
+// ================== Сцена 1: Карта мира ==================
+class WorldScene extends Phaser.Scene {
+    constructor() {
+        super("WorldScene");
+    }
+
+    preload() {
+        this.load.image('map', 'assets/map.jpg');
+        this.load.image('city', 'assets/city.png');
+        this.load.image('port', 'assets/port.jpg'); // фон для второй сцены
+    }
+
+    create() {
+        const scene = this;
+
+        // Карта
+        scene.add
+            .image(0, 0, 'map')
+            .setOrigin(0)
+            .setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height);
+
+        // Города
+        cities.forEach(city => {
+            const button = scene.add.image(city.x, city.y, 'city')
+                .setInteractive()
+                .setScale(0.05);
+
+            button.on('pointerdown', () => movePlayerTo(scene, city));
+        });
+
+        // Игрок
+        player = scene.add.circle(cities[0].x, cities[0].y, 15, 0x00ff00);
+        currentCity = cities[0].name;
+
+        // Текст текущего города
+        scene.cityText = scene.add.text(
+            20,
+            20,
+            'Текущий город: ' + currentCity,
+            { fontSize: '24px', fill: '#412d2dff' }
+        );
+
+        // Кнопка перехода в порт
+        const portButton = scene.add.text(
+            20,
+            60,
+            "Перейти в порт",
+            { fontSize: '24px', fill: '#00f', backgroundColor: '#fff' }
+        ).setInteractive();
+
+        portButton.on('pointerdown', () => {
+            scene.scene.start("PortScene"); // переключение на сцену порта
+        });
+    }
+
+    update(time, delta) {
+        if (time - lastUpdateTime < 1000 / 60) return;
+        lastUpdateTime = time;
+
+        if (currentCity) {
+            this.cityText.setText('Текущий город: ' + currentCity);
+        }
+    }
 }
 
-// ================== create ==================
-function create() {
-    const scene = this;
+// ================== Сцена 2: Порт ==================
+class PortScene extends Phaser.Scene {
+    constructor() {
+        super("PortScene");
+    }
 
-    addMap(scene);
-    addCities(scene);
-    addPlayer(scene);
-    addCityText(scene);
-}
+    create() {
+        const scene = this;
 
-// ================== update ==================
-function update(time, delta) {
-    if (time - lastUpdateTime < 1000 / 60) return;
-    lastUpdateTime = time;
+        // Фон порта
+        scene.add
+            .image(0, 0, 'port')
+            .setOrigin(0)
+            .setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height);
 
-    if (currentCity) {
-        this.cityText.setText('Текущий город: ' + currentCity);
+        // Кнопка возврата
+        const backButton = scene.add.text(
+            20,
+            20,
+            "Назад к карте",
+            { fontSize: '24px', fill: '#f00', backgroundColor: '#fff' }
+        ).setInteractive();
+
+        backButton.on('pointerdown', () => {
+            scene.scene.start("WorldScene");
+        });
     }
 }
 
 // ================== Вспомогательные ==================
-function addMap(scene) {
-    scene.add
-        .image(0, 0, 'map')
-        .setOrigin(0)
-        .setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height);
-}
-
-function addCities(scene) {
-    cities.forEach(city => {
-        const button = scene.add.image(city.x, city.y, 'city')
-            .setInteractive()
-            .setScale(0.05);
-
-        button.on('pointerdown', () => movePlayerTo(scene, city));
-    });
-}
-
-function addPlayer(scene) {
-    player = scene.add.circle(cities[0].x, cities[0].y, 15, 0x00ff00);
-    currentCity = cities[0].name;
-}
-
-function addCityText(scene) {
-    scene.cityText = scene.add.text(
-        20,
-        20,
-        'Текущий город: ' + currentCity,
-        { fontSize: '24px', fill: '#412d2dff' }
-    );
-}
-
 function movePlayerTo(scene, city) {
     scene.tweens.add({
         targets: player,
