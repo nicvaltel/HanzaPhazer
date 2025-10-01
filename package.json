@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "phaser": "^3.90.0",
+    "pixi.js": "^8.13.2"
+  }
+}
