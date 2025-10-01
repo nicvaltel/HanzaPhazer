@@ -15,49 +15,61 @@ export function _startGame() {
 
     const game = new Phaser.Game(config);
     let currentCity = null;
+    let player = null;       // Кружок игрока
+    let lastUpdateTime = 0;
 
-    // function preload() {
-    //     this.load.image('map', 'https://i.imgur.com/3r7FzKp.jpg');
-    //     this.load.image('city', 'https://i.imgur.com/3c7sQfZ.png');
-    // }
+    const cities = [
+        {name: 'Москва', x: 800, y: 300},
+        {name: 'Париж', x: 400, y: 250},
+        {name: 'Нью-Йорк', x: 100, y: 200},
+    ];
 
     function preload() {
-        // Загружаем локальные изображения
         this.load.image('map', 'assets/map.jpg');
         this.load.image('city', 'assets/city.png');
     }
 
-
     function create() {
-        this.add.image(0, 0, 'map').setOrigin(0).setDisplaySize(this.sys.canvas.width, this.sys.canvas.height);
+        const scene = this; // сохраняем ссылку на сцену
 
-        const cities = [
-            {name: 'Москва', x: 800, y: 300},
-            {name: 'Париж', x: 400, y: 250},
-            {name: 'Нью-Йорк', x: 100, y: 200},
-        ];
+        // Карта
+        scene.add.image(0, 0, 'map').setOrigin(0).setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height);
 
+        // Города
         cities.forEach(city => {
-            const button = this.add.image(city.x, city.y, 'city').setInteractive().setScale(0.05);
-            button.on('pointerdown', () => {
-                currentCity = city.name;
-                console.log(`Игрок переместился в ${currentCity}`);
-            });
+            const button = scene.add.image(city.x, city.y, 'city').setInteractive().setScale(0.05);
+            button.on('pointerdown', () => movePlayerTo(scene, city)); // передаем сцену
         });
 
-        this.cityText = this.add.text(20, 20, 'Текущий город: None', { fontSize: '24px', fill: '#fff' });
+        // Игрок — кружок
+        player = scene.add.circle(cities[0].x, cities[0].y, 15, 0x00ff00); 
+        currentCity = cities[0].name;
+
+        // Текст текущего города
+        scene.cityText = scene.add.text(20, 20, 'Текущий город: ' + currentCity, { fontSize: '24px', fill: '#fff' });
     }
 
-    let lastUpdateTime = 0;
+    function movePlayerTo(scene, city) {
+        scene.tweens.add({
+            targets: player,
+            x: city.x,
+            y: city.y,
+            duration: 1000,       
+            ease: 'Power2',
+            onComplete: () => {
+                currentCity = city.name;
+                console.log(`Игрок переместился в ${currentCity}`);
+            }
+        });
+    }
+
 
     function update(time, delta) {
-        // time — текущее время в мс, delta — разница с прошлым кадром
         if (time - lastUpdateTime < 1000 / 60) {
-            return; // ждем примерно 1/60 секунды
+            return;
         }
         lastUpdateTime = time;
 
-        // Обновление текста
         if (currentCity) {
             this.cityText.setText('Текущий город: ' + currentCity);
         }
