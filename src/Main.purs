@@ -7,11 +7,11 @@ import Prelude
 
 import Effect (Effect)
 import Effect.Console (log)
-import RunGame as RunGame
+import Game as Game
 
 main :: Effect Unit
 main = do
-  RunGame.runMinimalGame
+  Game.runGame
   log "DONE"
 
 

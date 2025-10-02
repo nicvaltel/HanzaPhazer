@@ -122,12 +122,12 @@ class PortScene extends Phaser.Scene {
 
         // Список кнопок торговли
         const actions = [
-            { label: "Купить зерно", action: () => console.log("Куплено зерно") },
-            { label: "Продать зерно", action: () => console.log("Продано зерно") },
-            { label: "Купить пиво", action: () => console.log("Куплено пиво") },
-            { label: "Продать пиво", action: () => console.log("Продано пиво") },
-            { label: "Купить ткань", action: () => console.log("Куплена ткань") },
-            { label: "Продать ткань", action: () => console.log("Продана ткань") },
+            { label: "Купить зерно", event: "buy:grain" },
+            { label: "Продать зерно", event: "sell:grain" },
+            { label: "Купить пиво", event: "buy:beer" },
+            { label: "Продать пиво", event: "sell:beer" },
+            { label: "Купить ткань", event: "buy:cloth" },
+            { label: "Продать ткань", event: "sell:cloth" },
         ];
 
         // Отображение кнопок
@@ -139,7 +139,7 @@ class PortScene extends Phaser.Scene {
                 { fontSize: '22px', fill: '#000', backgroundColor: '#fff' }
             ).setInteractive();
 
-            btn.on('pointerdown', item.action);
+            btn.on('pointerdown', () => notifyPS(item.event));
 
             // Эффект наведения
             btn.on('pointerover', () => btn.setStyle({ fill: '#00f' }));
@@ -172,12 +172,17 @@ let purescriptCallback = null;
 
 // JS-сторона: функция для регистрации обработчика
 export function _registerCallback(cb) {
-    purescriptCallback = cb;
+    return function(){
+        purescriptCallback = cb;
+    }
 }
 
 // Вспомогательная: вызывать события
 function notifyPS(event) {
+    console.log("HERE");
+    console.log(event);
     if (purescriptCallback) {
-        purescriptCallback(event);
+        console.log("Here222");
+        purescriptCallback(event)();
     }
 }

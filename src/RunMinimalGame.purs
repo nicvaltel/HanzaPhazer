@@ -1,4 +1,4 @@
-module RunGame where
+module RunMinimalGame where
 
 
 import Prelude
