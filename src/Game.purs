@@ -1,12 +1,17 @@
 module Game where
 
+import Game.Events
 import Prelude
+import View.Html.Phaser
 
+import Data.Foldable (foldl)
+import Data.Time.Duration (Milliseconds(..))
 import Effect (Effect)
+import Effect.Aff (Aff, launchAff_)
+import Effect.Aff as Aff
+import Effect.Class (liftEffect)
 import Effect.Console (log)
 import Game.State as GS
-import View.Html.Phaser (registerCallback, startGame)
-
 
 type Goods =
   { grain :: Int
@@ -21,21 +26,29 @@ type PlayerState =
   }
 
 
-updateState :: GS.PlayerState -> String -> GS.PlayerState
-updateState st event = case event of
-  "buy:grain"  -> st { goods { grain = st.goods.grain + 1 }, gold = st.gold - 10 }
-  "sell:grain" -> st { goods { grain = st.goods.grain - 1 }, gold = st.gold + 10 }
-  "buy:beer"   -> st { goods { beer  = st.goods.beer + 1 }, gold = st.gold - 15 }
-  "sell:beer"  -> st { goods { beer  = st.goods.beer - 1 }, gold = st.gold + 15 }
-  "buy:cloth"  -> st { goods { cloth = st.goods.cloth + 1 }, gold = st.gold - 20 }
-  "sell:cloth" -> st { goods { cloth = st.goods.cloth - 1 }, gold = st.gold + 20 }
-  _            -> st
-
+gameLoop :: GS.PlayerState -> EventQueue -> Aff Unit
+gameLoop state queue = loop state
+  where
+  loop :: GS.PlayerState -> Aff Unit
+  loop st = do
+    -- повторить через таймер (например, setTimeout, или через Aff.delay)
+    Aff.delay (Milliseconds 16.0) -- ~60 FPS, ждем немного
+    newSt <- liftEffect $ do
+          events <- popAll queue
+          let st' = foldl GS.updateState st events
+          log $ "Текущее состояние: " <> show st'
+          pure st'
+    loop newSt
 
 runGame :: Effect Unit
 runGame = do
-  let state = GS.initialState
-  registerCallback \event -> do
-    log $ "Получено событие из игры: " <> event
-    -- тут можно вызвать функцию updateState state event
+  let state0 = GS.initialState
+  -- создаём очередь
+  queue <- newQueue
+  -- регистрируем её в JS
+  registerEventRef queue
+  -- запускаем игру
   startGame
+  -- простой игровой цикл (например, каждые 500мс проверяем события)
+  launchAff_ $ gameLoop state0 queue
+

@@ -167,22 +167,27 @@ function movePlayerTo(scene, city) {
 // ================== PureScript callback ================== //
 // ================== +++++++++++++++++++ ================== //
 
-// Коллбэк для связи с PureScript
-let purescriptCallback = null;
+// Ссылка на Ref из PureScript
+let psEventRef = null;
 
-// JS-сторона: функция для регистрации обработчика
-export function _registerCallback(cb) {
+// JS-сторона: зарегистрировать Ref (передан из PureScript)
+export function _registerEventRef(ref) {
     return function(){
-        purescriptCallback = cb;
+        psEventRef = ref;
     }
 }
 
-// Вспомогательная: вызывать события
+function pushEvent(queue) {
+  return function(ev) {
+    return function() {
+      queue.value.push(ev);
+    };
+  };
+}
+
+// Вспомогательная функция — класть событие в Ref
 function notifyPS(event) {
-    console.log("HERE");
-    console.log(event);
-    if (purescriptCallback) {
-        console.log("Here222");
-        purescriptCallback(event)();
+    if (psEventRef) {
+        pushEvent(psEventRef)(event)();
     }
 }
