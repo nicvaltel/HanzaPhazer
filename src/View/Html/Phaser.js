@@ -1,13 +1,19 @@
 import * as Phaser from "phaser";
 
+import * as Phaser from "phaser";
+
 export function _startGame() {
     const config = {
-        type: Phaser.AUTO,
+        // type: Phaser.AUTO,
+        type: Phaser.CANVAS,
         width: window.innerWidth,
         height: window.innerHeight,
-        scene: [WorldScene, PortScene] // список сцен
+        // fps: {
+        //     target: 30,     // ограничение FPS
+        //     forceSetTimeOut: true // использовать setTimeout вместо rAF
+        // },
+        scene: [WorldScene, PortScene]
     };
-
     new Phaser.Game(config);
 }
 
@@ -31,7 +37,6 @@ class WorldScene extends Phaser.Scene {
     preload() {
         this.load.image('map', 'assets/map.jpg');
         this.load.image('city', 'assets/city.png');
-        this.load.image('port', 'assets/port.jpg'); // фон для второй сцены
     }
 
     create() {
@@ -58,7 +63,7 @@ class WorldScene extends Phaser.Scene {
 
         // Текст текущего города
         scene.cityText = scene.add.text(
-            20,
+            20, 
             20,
             'Текущий город: ' + currentCity,
             { fontSize: '24px', fill: '#412d2dff' }
@@ -66,7 +71,7 @@ class WorldScene extends Phaser.Scene {
 
         // Кнопка перехода в порт
         const portButton = scene.add.text(
-            20,
+            20, 
             60,
             "Перейти в порт",
             { fontSize: '24px', fill: '#00f', backgroundColor: '#fff' }
@@ -93,6 +98,10 @@ class PortScene extends Phaser.Scene {
         super("PortScene");
     }
 
+    preload() {
+        this.load.image('port', 'assets/port.jpg');
+    }
+
     create() {
         const scene = this;
 
@@ -102,9 +111,9 @@ class PortScene extends Phaser.Scene {
             .setOrigin(0)
             .setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height);
 
-        // Кнопка возврата
+        // Кнопка возврата на карту
         const backButton = scene.add.text(
-            20,
+            20, 
             20,
             "Назад к карте",
             { fontSize: '24px', fill: '#f00', backgroundColor: '#fff' }
