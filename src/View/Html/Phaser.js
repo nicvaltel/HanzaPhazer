@@ -1,17 +1,14 @@
 import * as Phaser from "phaser";
 
-import * as Phaser from "phaser";
-
 export function _startGame() {
     const config = {
-        // type: Phaser.AUTO,
-        type: Phaser.CANVAS,
+        type: Phaser.AUTO, // пусть движок сам выберет WebGL или Canvas
         width: window.innerWidth,
         height: window.innerHeight,
-        // fps: {
-        //     target: 30,     // ограничение FPS
-        //     forceSetTimeOut: true // использовать setTimeout вместо rAF
-        // },
+        fps: {
+            target: 60,   // ограничение кадров
+            forceSetTimeOut: true
+        },
         scene: [WorldScene, PortScene]
     };
     new Phaser.Game(config);
@@ -122,6 +119,32 @@ class PortScene extends Phaser.Scene {
         backButton.on('pointerdown', () => {
             scene.scene.start("WorldScene");
         });
+
+        // Список кнопок торговли
+        const actions = [
+            { label: "Купить зерно", action: () => console.log("Куплено зерно") },
+            { label: "Продать зерно", action: () => console.log("Продано зерно") },
+            { label: "Купить пиво", action: () => console.log("Куплено пиво") },
+            { label: "Продать пиво", action: () => console.log("Продано пиво") },
+            { label: "Купить ткань", action: () => console.log("Куплена ткань") },
+            { label: "Продать ткань", action: () => console.log("Продана ткань") },
+        ];
+
+        // Отображение кнопок
+        actions.forEach((item, index) => {
+            const btn = scene.add.text(
+                20,
+                100 + index * 40, // вертикальное расположение с шагом
+                item.label,
+                { fontSize: '22px', fill: '#000', backgroundColor: '#fff' }
+            ).setInteractive();
+
+            btn.on('pointerdown', item.action);
+
+            // Эффект наведения
+            btn.on('pointerover', () => btn.setStyle({ fill: '#00f' }));
+            btn.on('pointerout', () => btn.setStyle({ fill: '#000' }));
+        });
     }
 }
 
@@ -138,4 +161,23 @@ function movePlayerTo(scene, city) {
             console.log(`Игрок переместился в ${currentCity}`);
         }
     });
+}
+
+
+// ================== PureScript callback ================== //
+// ================== +++++++++++++++++++ ================== //
+
+// Коллбэк для связи с PureScript
+let purescriptCallback = null;
+
+// JS-сторона: функция для регистрации обработчика
+export function _registerCallback(cb) {
+    purescriptCallback = cb;
+}
+
+// Вспомогательная: вызывать события
+function notifyPS(event) {
+    if (purescriptCallback) {
+        purescriptCallback(event);
+    }
 }
