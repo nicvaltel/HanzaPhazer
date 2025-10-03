@@ -2,14 +2,14 @@ import * as Phaser from "phaser";
 
 export function _startGame() {
     const config = {
-        type: Phaser.AUTO, // пусть движок сам выберет WebGL или Canvas
+        type: Phaser.AUTO,
         width: window.innerWidth,
         height: window.innerHeight,
         fps: {
-            target: 60,   // ограничение кадров
+            target: 60,
             forceSetTimeOut: true
         },
-        scene: [WorldScene, PortScene]
+        scene: [WorldScene, PortScene, TradeBookScene]
     };
     new Phaser.Game(config);
 }
@@ -17,7 +17,6 @@ export function _startGame() {
 // ================== Данные ==================
 let currentCity = null;
 let player = null;
-let lastUpdateTime = 0;
 
 const cities = [
     {name: 'Москва', x: 800, y: 300},
@@ -50,7 +49,6 @@ class WorldScene extends Phaser.Scene {
             const button = scene.add.image(city.x, city.y, 'city')
                 .setInteractive()
                 .setScale(0.05);
-
             button.on('pointerdown', () => movePlayerTo(scene, city));
         });
 
@@ -75,14 +73,11 @@ class WorldScene extends Phaser.Scene {
         ).setInteractive();
 
         portButton.on('pointerdown', () => {
-            scene.scene.start("PortScene"); // переключение на сцену порта
+            scene.scene.start("PortScene");
         });
     }
 
-    update(time, delta) {
-        if (time - lastUpdateTime < 1000 / 60) return;
-        lastUpdateTime = time;
-
+    update() {
         if (currentCity) {
             this.cityText.setText('Текущий город: ' + currentCity);
         }
@@ -120,7 +115,56 @@ class PortScene extends Phaser.Scene {
             scene.scene.start("WorldScene");
         });
 
-        // Список кнопок торговли
+        // Кнопка перехода в торговую книгу
+        const tradeButton = scene.add.text(
+            20, 60,
+            "В торговую книгу",
+            { fontSize: '24px', fill: '#000', backgroundColor: '#fff' }
+        ).setInteractive();
+
+        tradeButton.on('pointerdown', () => {
+            scene.scene.start("TradeBookScene");
+        });
+    }
+}
+
+// ================== Сцена 3: Торговая книга ==================
+class TradeBookScene extends Phaser.Scene {
+    constructor() {
+        super("TradeBookScene");
+    }
+
+    preload() {
+        this.load.image('tradebook', 'assets/tradebook.png');
+    }
+
+    create() {
+        const scene = this;
+
+        // Фон Книги
+        scene.add
+            .image(0, 0, 'tradebook')
+            .setOrigin(0)
+            .setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height);
+
+        scene.add.text(20, 20, "Торговая книга", {
+            fontSize: '28px',
+            fill: '#000',
+            backgroundColor: '#ddd'
+        });
+
+        // Кнопка возврата в порт
+        const backButton = scene.add.text(
+            20, 60,
+            "Назад в порт",
+            { fontSize: '24px', fill: '#f00', backgroundColor: '#fff' }
+        ).setInteractive();
+
+        backButton.on('pointerdown', () => {
+            scene.scene.start("PortScene");
+        });
+
+        // Кнопки торговли
         const actions = [
             { label: "Купить зерно", event: "buy:grain" },
             { label: "Продать зерно", event: "sell:grain" },
@@ -130,18 +174,15 @@ class PortScene extends Phaser.Scene {
             { label: "Продать ткань", event: "sell:cloth" },
         ];
 
-        // Отображение кнопок
         actions.forEach((item, index) => {
             const btn = scene.add.text(
                 20,
-                100 + index * 40, // вертикальное расположение с шагом
+                120 + index * 40,
                 item.label,
                 { fontSize: '22px', fill: '#000', backgroundColor: '#fff' }
             ).setInteractive();
 
             btn.on('pointerdown', () => notifyPS(item.event));
-
-            // Эффект наведения
             btn.on('pointerover', () => btn.setStyle({ fill: '#00f' }));
             btn.on('pointerout', () => btn.setStyle({ fill: '#000' }));
         });
@@ -163,21 +204,15 @@ function movePlayerTo(scene, city) {
     });
 }
 
-
-// ================== PureScript callback ================== //
-// ================== +++++++++++++++++++ ================== //
-
-// Ссылка на Ref из PureScript
+// ================== PureScript callback ==================
 let psEventRef = null;
 
-// JS-сторона: зарегистрировать Ref (передан из PureScript)
 export function _registerEventRef(ref) {
     return function(){
         psEventRef = ref;
     }
 }
 
-// Вспомогательная функция — класть событие в Ref
 function notifyPS(event) {
     if (psEventRef) {
         psEventRef.value.push(event);
