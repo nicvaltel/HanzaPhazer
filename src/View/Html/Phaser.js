@@ -177,17 +177,9 @@ export function _registerEventRef(ref) {
     }
 }
 
-function pushEvent(queue) {
-  return function(ev) {
-    return function() {
-      queue.value.push(ev);
-    };
-  };
-}
-
 // Вспомогательная функция — класть событие в Ref
 function notifyPS(event) {
     if (psEventRef) {
-        pushEvent(psEventRef)(event)();
+        psEventRef.value.push(event);
     }
 }

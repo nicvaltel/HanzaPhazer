@@ -47,8 +47,6 @@ runGame = do
   queue <- newQueue
   -- регистрируем её в JS
   registerEventRef queue
-  -- запускаем игру
   startGame
-  -- простой игровой цикл (например, каждые 500мс проверяем события)
   launchAff_ $ gameLoop state0 queue
 
