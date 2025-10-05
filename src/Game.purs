@@ -29,16 +29,19 @@ type PlayerState =
 gameLoop :: GS.PlayerState -> EventQueue -> Aff Unit
 gameLoop state queue = loop state
   where
-  loop :: GS.PlayerState -> Aff Unit
-  loop st = do
-    -- повторить через таймер (например, setTimeout, или через Aff.delay)
-    Aff.delay (Milliseconds 16.0) -- ~60 FPS, ждем немного
-    newSt <- liftEffect $ do
-          events <- popAll queue
-          let st' = foldl GS.updateState st events
-          log $ "Текущее состояние: " <> show st'
-          pure st'
-    loop newSt
+    loop :: GS.PlayerState -> Aff Unit
+    loop st = do
+      -- повторить через таймер (например, setTimeout, или через Aff.delay)
+      Aff.delay (Milliseconds 16.0) -- ~60 FPS, ждем немного
+      newSt <- liftEffect $ do
+            events <- popAll queue
+            log $ "Events: " <> show events
+            let st' = foldl GS.updateState st events
+            if (st /= st')
+              then log $ "Текущее состояние: " <> show st'
+              else pure unit
+            pure st'
+      loop newSt
 
 runGame :: Effect Unit
 runGame = do
@@ -48,5 +51,6 @@ runGame = do
   -- регистрируем её в JS
   registerEventRef queue
   startGame
+  liftEffect $ log $ "Начальное состояние: " <> show state0
   launchAff_ $ gameLoop state0 queue
 

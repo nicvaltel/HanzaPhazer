@@ -243,7 +243,16 @@ class TradeBookScene extends Phaser.Scene {
 function createAllButtons(stage, map, mapData, layerName, tilesetBtn, tilesetSpriteSheetName, tileHeight){
   const layer = mapData.layers.find(l => l.type === "objectgroup" && l.name === layerName);
   for (let obj of layer.objects){
-    createButton(stage, map, layerName, obj.name, tilesetBtn, tilesetSpriteSheetName, tileHeight, () => console.log("BUTTON CLICKED: " + obj.name));
+    createButton(
+        stage, 
+        map, 
+        layerName, 
+        obj.name, 
+        tilesetBtn, 
+        tilesetSpriteSheetName, 
+        tileHeight, 
+        () => notifyPS(obj.name)
+    );
   }
 }
 
