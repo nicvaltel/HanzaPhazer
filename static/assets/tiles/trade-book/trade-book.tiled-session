@@ -5,26 +5,22 @@
     },
     "activeFile": "trade-book.tmx",
     "expandedProjectPaths": [
-        "."
     ],
     "fileStates": {
         "trade-book.tmx": {
-            "scale": 1.1122916666666667,
-            "selectedLayer": 2,
+            "scale": 1.0430208333333333,
+            "selectedLayer": 1,
             "viewCenter": {
-                "x": 447.72429293875257,
-                "y": 319.1608915527252
+                "x": 480.33556376710277,
+                "y": 320.22370917806853
             }
         },
         "trade-book.tmx#buttons": {
             "scaleInDock": 1
-        },
-        "trade-book.tmx#tradebook": {
-            "scaleInDock": 1
         }
     },
-    "last.exportedFilePath": "/home/kolay/my/projects/Games/Hanza/TiledExamples/static/my-02/tiles",
-    "last.imagePath": "/home/kolay/my/projects/Games/Hanza/TiledExamples/static/my-02/tiles",
+    "last.exportedFilePath": "/home/kolay/my/projects/Games/Hanza/HanzaPhaser/static/assets/tiles/trade-book",
+    "last.imagePath": "/home/kolay/my/projects/Games/Hanza/HanzaPhaser/static/assets/tiles/trade-book",
     "map.lastUsedExportFilter": "JSON map files (*.tmj *.json)",
     "map.lastUsedFormat": "tmx",
     "map.layerDataFormat": null,
@@ -35,9 +31,5 @@
     "recentFiles": [
         "trade-book.tmx"
     ],
-    "tileset.embedInMap": true,
-    "tileset.tileSize": {
-        "height": 610,
-        "width": 819
-    }
+    "tileset.embedInMap": true
 }

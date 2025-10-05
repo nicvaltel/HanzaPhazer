@@ -35,15 +35,15 @@ class BootScene extends Phaser.Scene {
         this.load.image('map', 'assets/map.jpg');
         this.load.image('city', 'assets/city.png');
         this.load.image('port', 'assets/port.jpg');
-        this.load.image('tradebook', 'assets/tradebook.png');
+        this.load.image('tradebook', 'assets/tiles/trade-book/tradebook.png');
 
         
         // Загружаем тайлсет
-        this.load.image("tiles-buttons", "assets/tiles/buttons.png");
+        this.load.image("tiles-buttons", "assets/tiles/trade-book/buttons.png");
         // Загружаем тайлсет как отдельные тайлы
-        this.load.spritesheet("tiles-buttons-spritesheet", "assets/tiles/buttons.png", { frameWidth: 32, frameHeight: 32 });
+        this.load.spritesheet("tiles-buttons-spritesheet", "assets/tiles/trade-book/buttons.png", { frameWidth: 32, frameHeight: 32 });
         // Загружаем саму карту книги
-        this.load.tilemapTiledJSON("map", "assets/tiles/trade-book.json");
+        this.load.tilemapTiledJSON("map", "assets/tiles/trade-book/trade-book.json");
     }
 
     create() {
@@ -166,20 +166,20 @@ class TradeBookScene extends Phaser.Scene {
         const map = this.make.tilemap({ key: "map" });
         const tilesetBtn = map.addTilesetImage("buttons", "tiles-buttons");
 
-        // Тайловые слои
-        const layer01 = map.createLayer("tile-layer-01", tilesetBtn, 0, 0);
-        const layer02 = map.createLayer("tile-layer-02", tilesetBtn, 0, 0);
+        // // Тайловые слои
+        // const layer01 = map.createLayer("tile-layer-01", tilesetBtn, 0, 0);
+        // const layer02 = map.createLayer("tile-layer-02", tilesetBtn, 0, 0);
 
         // Получаем оригинальные данные карты
         const mapData = this.cache.tilemap.get("map").data;
         
-        const groundImage = createImageLayer(this, mapData, "image-layer-00", "tradebook");
+        const groundImage = createImageLayer(this, mapData, "image-background", "tradebook");
 
-        const magicPoint = map.findObject("object-layer-03", obj => obj.name === "magic-point");
-        console.log(magicPoint);  
+        // const magicPoint = map.findObject("buttons", obj => obj.name === "magic-point");
+        // console.log(magicPoint);  
 
         // const buyGrainBtn = createButton(this, map, "object-layer-03", "btn-buy-grain", tilesetBtn, "tiles-buttons-spritesheet", 32, () => console.log("BUY GRAIN CLICKED!!!"));
-        createAllButtons(this,map, mapData,"object-layer-03", tilesetBtn, "tiles-buttons-spritesheet", 32);
+        createAllButtons(this,map, mapData,"buttons", tilesetBtn, "tiles-buttons-spritesheet", 32);
 
 
         const scene = this;

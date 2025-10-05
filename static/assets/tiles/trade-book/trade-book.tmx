@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.10.1" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="4" nextobjectid="9">
+ <tileset firstgid="1" name="buttons" tilewidth="32" tileheight="32" tilecount="16" columns="4">
+  <image source="buttons.png" width="128" height="128"/>
+ </tileset>
+ <imagelayer id="2" name="image-background">
+  <image source="tradebook.png" width="819" height="610"/>
+ </imagelayer>
+ <objectgroup id="3" name="buttons">
+  <object id="1" name="btnBuyGrain" gid="13" x="96" y="128" width="32" height="32"/>
+  <object id="2" name="btnBuyBeer" gid="13" x="96" y="192" width="32" height="32"/>
+  <object id="3" name="btnBuyCloth" gid="13" x="96" y="256" width="32" height="32"/>
+  <object id="4" name="btnBuySalt" gid="13" x="96" y="320" width="32" height="32"/>
+  <object id="5" name="btnSellGrain" gid="13" x="448" y="128" width="32" height="32"/>
+  <object id="6" name="btnSellBeer" gid="13" x="448" y="192" width="32" height="32"/>
+  <object id="7" name="btnSellCloth" gid="13" x="448" y="256" width="32" height="32"/>
+  <object id="8" name="btnSellSalt" gid="13" x="448" y="320" width="32" height="32"/>
+ </objectgroup>
+</map>
