@@ -2,14 +2,15 @@ import * as Phaser from "phaser";
 
 export function _startGame() {
     const config = {
-        type: Phaser.AUTO,
+        // type: Phaser.AUTO,
+        type: Phaser.CANVAS,
         width: window.innerWidth,
         height: window.innerHeight,
         fps: {
             target: 60,
             forceSetTimeOut: true
         },
-        scene: [WorldScene, PortScene, TradeBookScene]
+        scene: [BootScene, WorldScene, PortScene, TradeBookScene]
     };
     new Phaser.Game(config);
 }
@@ -24,6 +25,33 @@ const cities = [
     {name: 'Нью-Йорк', x: 100, y: 200},
 ];
 
+
+class BootScene extends Phaser.Scene {
+    constructor() {
+        super("BootScene");
+    }
+
+    preload() {
+        this.load.image('map', 'assets/map.jpg');
+        this.load.image('city', 'assets/city.png');
+        this.load.image('port', 'assets/port.jpg');
+        this.load.image('tradebook', 'assets/tradebook.png');
+
+        
+        // Загружаем тайлсет
+        this.load.image("tiles-buttons", "assets/tiles/buttons.png");
+        // Загружаем тайлсет как отдельные тайлы
+        this.load.spritesheet("tiles-buttons-spritesheet", "assets/tiles/buttons.png", { frameWidth: 32, frameHeight: 32 });
+        // Загружаем саму карту книги
+        this.load.tilemapTiledJSON("map", "assets/tiles/trade-book.json");
+    }
+
+    create() {
+        this.scene.start("WorldScene"); // после загрузки идем в мир
+    }
+}
+
+
 // ================== Сцена 1: Карта мира ==================
 class WorldScene extends Phaser.Scene {
     constructor() {
@@ -31,8 +59,6 @@ class WorldScene extends Phaser.Scene {
     }
 
     preload() {
-        this.load.image('map', 'assets/map.jpg');
-        this.load.image('city', 'assets/city.png');
     }
 
     create() {
@@ -91,7 +117,6 @@ class PortScene extends Phaser.Scene {
     }
 
     preload() {
-        this.load.image('port', 'assets/port.jpg');
     }
 
     create() {
@@ -135,17 +160,35 @@ class TradeBookScene extends Phaser.Scene {
     }
 
     preload() {
-        this.load.image('tradebook', 'assets/tradebook.png');
     }
 
     create() {
+        const map = this.make.tilemap({ key: "map" });
+        const tilesetBtn = map.addTilesetImage("buttons", "tiles-buttons");
+
+        // Тайловые слои
+        const layer01 = map.createLayer("tile-layer-01", tilesetBtn, 0, 0);
+        const layer02 = map.createLayer("tile-layer-02", tilesetBtn, 0, 0);
+
+        // Получаем оригинальные данные карты
+        const mapData = this.cache.tilemap.get("map").data;
+        
+        const groundImage = createImageLayer(this, mapData, "image-layer-00", "tradebook");
+
+        const magicPoint = map.findObject("object-layer-03", obj => obj.name === "magic-point");
+        console.log(magicPoint);  
+
+        // const buyGrainBtn = createButton(this, map, "object-layer-03", "btn-buy-grain", tilesetBtn, "tiles-buttons-spritesheet", 32, () => console.log("BUY GRAIN CLICKED!!!"));
+        createAllButtons(this,map, mapData,"object-layer-03", tilesetBtn, "tiles-buttons-spritesheet", 32);
+
+
         const scene = this;
 
-        // Фон Книги
-        scene.add
-            .image(0, 0, 'tradebook')
-            .setOrigin(0)
-            .setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height);
+        // // Фон Книги
+        // scene.add
+        //     .image(0, 0, 'tradebook')
+        //     .setOrigin(0)
+        //     .setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height);
 
         scene.add.text(20, 20, "Торговая книга", {
             fontSize: '28px',
@@ -164,32 +207,95 @@ class TradeBookScene extends Phaser.Scene {
             scene.scene.start("PortScene");
         });
 
-        // Кнопки торговли
-        const actions = [
-            { label: "Купить зерно", event: "buy:grain" },
-            { label: "Продать зерно", event: "sell:grain" },
-            { label: "Купить пиво", event: "buy:beer" },
-            { label: "Продать пиво", event: "sell:beer" },
-            { label: "Купить ткань", event: "buy:cloth" },
-            { label: "Продать ткань", event: "sell:cloth" },
-        ];
+        // // Кнопки торговли
+        // const actions = [
+        //     { label: "Купить зерно", event: "buy:grain" },
+        //     { label: "Продать зерно", event: "sell:grain" },
+        //     { label: "Купить пиво", event: "buy:beer" },
+        //     { label: "Продать пиво", event: "sell:beer" },
+        //     { label: "Купить ткань", event: "buy:cloth" },
+        //     { label: "Продать ткань", event: "sell:cloth" },
+        // ];
 
-        actions.forEach((item, index) => {
-            const btn = scene.add.text(
-                20,
-                120 + index * 40,
-                item.label,
-                { fontSize: '22px', fill: '#000', backgroundColor: '#fff' }
-            ).setInteractive();
+        // actions.forEach((item, index) => {
+        //     const btn = scene.add.text(
+        //         20,
+        //         120 + index * 40,
+        //         item.label,
+        //         { fontSize: '22px', fill: '#000', backgroundColor: '#fff' }
+        //     ).setInteractive();
 
-            btn.on('pointerdown', () => notifyPS(item.event));
-            btn.on('pointerover', () => btn.setStyle({ fill: '#00f' }));
-            btn.on('pointerout', () => btn.setStyle({ fill: '#000' }));
-        });
+        //     btn.on('pointerdown', () => notifyPS(item.event));
+        //     btn.on('pointerover', () => btn.setStyle({ fill: '#00f' }));
+        //     btn.on('pointerout', () => btn.setStyle({ fill: '#000' }));
+        // });
     }
 }
 
-// ================== Вспомогательные ==================
+
+// ================== Загрузка Tiled Map ==================
+
+// stage = this
+// map = this.make.tilemap({ key: "map" });
+// layerName :: String
+// tilesetSpriteSheetName :: String
+// tileHeight :: Int
+function createAllButtons(stage, map, mapData, layerName, tilesetBtn, tilesetSpriteSheetName, tileHeight){
+  const layer = mapData.layers.find(l => l.type === "objectgroup" && l.name === layerName);
+  for (let obj of layer.objects){
+    createButton(stage, map, layerName, obj.name, tilesetBtn, tilesetSpriteSheetName, tileHeight, () => console.log("BUTTON CLICKED: " + obj.name));
+  }
+}
+
+
+// stage = this
+// map = this.make.tilemap({ key: "map" });
+// layerName :: String
+// btnName :: String
+// tilesetAll = this.load.image("tiles-buttons", "tiles/buttons.png"); const tilesetBtn = map.addTilesetImage("buttons", "tiles-buttons");
+// tilesetSpreadsheet = this.load.spritesheet("tiles-buttons-spritesheet", "tiles/buttons.png", { frameWidth: 32, frameHeight: 32 });; 
+// tilesetSpriteSheetName :: String
+// tileHeight :: Int
+// clickFunc = () => console.log("BUY GRAIN CLICKED!")
+function createButton(stage, map, layerName, btnName, tilesetAll, tilesetSpriteSheetName, tileHeight, clickFunc){
+  const btn = map.findObject(layerName, obj => obj.name === btnName);
+  if (btn){
+    const tileIndex = btn.gid - tilesetAll.firstgid;
+    const button = stage.add.image(btn.x, btn.y - tileHeight, tilesetSpriteSheetName, tileIndex)
+      .setOrigin(0, 0)
+      .setInteractive();    
+    button.on("pointerdown", clickFunc);
+  } else {
+    console.log("ERROR addButton: object not found in tilemap: layerName = " + layerName + " objectName = " + btnName);
+  }
+  return btn;
+}
+
+
+// mapData :: this.cache.tilemap.get("map").data;
+// layerName :: String
+// stage :: this
+// loadedImageName :: String
+function createImageLayer(stage, mapData, layerName, loadedImageName){
+    // Находим Image Layer
+  const imageLayerData = mapData.layers.find(l => l.type === "imagelayer" && l.name === layerName);
+  if (imageLayerData) {
+    // Добавляем изображение на сцену
+    const img = stage.add.image(imageLayerData.offsetx, imageLayerData.offsety, loadedImageName);
+    img.setOrigin(0, 0);
+    img.setAlpha(imageLayerData.opacity);
+    img.setVisible(imageLayerData.visible);
+    img.setDepth(-1); // чтобы было под тайлами
+    return img;
+  } else {
+    console.log("ERROR createImageLayer: imagelayer not found in tilemap" + layerName);
+  }
+}
+
+
+
+
+// ================== Движение игрока ==================
 function movePlayerTo(scene, city) {
     scene.tweens.add({
         targets: player,
