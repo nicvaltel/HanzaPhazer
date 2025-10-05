@@ -10,4 +10,4 @@
 /.spago
 
 static/scripts/app.js
-static/assets/
+assets_back/
