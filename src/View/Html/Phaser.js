@@ -1,20 +1,20 @@
 import * as Phaser from "phaser";
 
+// ================== Конфиг ==================
 export function _startGame() {
     const config = {
-        // type: Phaser.AUTO,
         type: Phaser.CANVAS,
         width: window.innerWidth,
         height: window.innerHeight,
-        fps: {
-            target: 60,
-            forceSetTimeOut: true
+        fps: { 
+            target: 60, 
+            forceSetTimeOut: true 
         },
         scene: [BootScene, WorldScene, PortScene, TradeBookScene, HUDScene]
     };
     new Phaser.Game(config);
-
 }
+
 
 // ================== Данные ==================
 let currentCity = null;
@@ -55,23 +55,31 @@ class BootScene extends Phaser.Scene {
 }
 
 
+function setupSceneViewport(scene) {
+    const W = scene.sys.game.config.width;
+    const H = scene.sys.game.config.height;
+    const topOffset = H * 0.1;
+    const playableHeight = H * 0.8;
+    scene.cameras.main.setViewport(0, topOffset, W, playableHeight);
+}
+
 // ================== Сцена 1: Карта мира ==================
 class WorldScene extends Phaser.Scene {
     constructor() {
         super("WorldScene");
     }
 
-    preload() {
-    }
-
     create() {
         const scene = this;
 
-        // Карта
+        // ограничиваем область рендера
+        setupSceneViewport(scene);
+
+        // Фон карты
         scene.add
             .image(0, 0, 'map')
             .setOrigin(0)
-            .setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height);
+            .setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height * 0.8);
 
         // Города
         cities.forEach(city => {
@@ -86,24 +94,12 @@ class WorldScene extends Phaser.Scene {
         currentCity = cities[0].name;
 
         // Текст текущего города
-        scene.cityText = scene.add.text(
-            20, 
-            20,
-            'Текущий город: ' + currentCity,
-            { fontSize: '24px', fill: '#412d2dff' }
-        );
+        scene.cityText = scene.add.text( 20, 20, 'Текущий город: ' + currentCity, { fontSize: '24px', fill: '#412d2dff' });
 
         // Кнопка перехода в порт
-        const portButton = scene.add.text(
-            20, 
-            60,
-            "Перейти в порт",
-            { fontSize: '24px', fill: '#00f', backgroundColor: '#fff' }
-        ).setInteractive();
-
-        portButton.on('pointerdown', () => {
-            scene.scene.start("PortScene");
-        });
+        const portButton = scene.add.text( 20, 60, "Перейти в порт", { fontSize: '24px', fill: '#00f', backgroundColor: '#fff' })
+            .setInteractive();        
+        portButton.on('pointerdown', () => scene.scene.start("PortScene"));
     }
 
     update() {
@@ -113,23 +109,24 @@ class WorldScene extends Phaser.Scene {
     }
 }
 
+
 // ================== Сцена 2: Порт ==================
 class PortScene extends Phaser.Scene {
     constructor() {
         super("PortScene");
     }
 
-    preload() {
-    }
-
     create() {
         const scene = this;
+
+        // ограничиваем область рендера
+        setupSceneViewport(scene);
 
         // Фон порта
         scene.add
             .image(0, 0, 'port')
             .setOrigin(0)
-            .setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height);
+            .setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height * 0.8);
 
         // Кнопка возврата на карту
         const backButton = scene.add.text(
@@ -162,11 +159,13 @@ class TradeBookScene extends Phaser.Scene {
         super("TradeBookScene");
     }
 
-    preload() {
-    }
-
     create() {
-        const map = this.make.tilemap({ key: "map" });
+        const scene = this;
+
+        // ограничиваем область рендера
+        setupSceneViewport(scene);
+
+        const map = scene.make.tilemap({ key: "map" });
         const tilesetBtn = map.addTilesetImage("buttons", "tiles-buttons");
 
         // // Тайловые слои
@@ -174,24 +173,12 @@ class TradeBookScene extends Phaser.Scene {
         // const layer02 = map.createLayer("tile-layer-02", tilesetBtn, 0, 0);
 
         // Получаем оригинальные данные карты
-        const mapData = this.cache.tilemap.get("map").data;
+        const mapData = scene.cache.tilemap.get("map").data;
         
-        const groundImage = createImageLayer(this, mapData, "image-background", "tradebook");
-
-        // const magicPoint = map.findObject("buttons", obj => obj.name === "magic-point");
-        // console.log(magicPoint);  
+        const groundImage = createImageLayer(scene, mapData, "image-background", "tradebook");
 
         // const buyGrainBtn = createButton(this, map, "object-layer-03", "btn-buy-grain", tilesetBtn, "tiles-buttons-spritesheet", 32, () => console.log("BUY GRAIN CLICKED!!!"));
-        createAllButtons(this,map, mapData,"buttons", tilesetBtn, "tiles-buttons-spritesheet", 32);
-
-
-        const scene = this;
-
-        // // Фон Книги
-        // scene.add
-        //     .image(0, 0, 'tradebook')
-        //     .setOrigin(0)
-        //     .setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height);
+        createAllButtons(scene,map, mapData,"buttons", tilesetBtn, "tiles-buttons-spritesheet", 32);
 
         scene.add.text(20, 20, "Торговая книга", {
             fontSize: '28px',
@@ -209,29 +196,6 @@ class TradeBookScene extends Phaser.Scene {
         backButton.on('pointerdown', () => {
             scene.scene.start("PortScene");
         });
-
-        // // Кнопки торговли
-        // const actions = [
-        //     { label: "Купить зерно", event: "buy:grain" },
-        //     { label: "Продать зерно", event: "sell:grain" },
-        //     { label: "Купить пиво", event: "buy:beer" },
-        //     { label: "Продать пиво", event: "sell:beer" },
-        //     { label: "Купить ткань", event: "buy:cloth" },
-        //     { label: "Продать ткань", event: "sell:cloth" },
-        // ];
-
-        // actions.forEach((item, index) => {
-        //     const btn = scene.add.text(
-        //         20,
-        //         120 + index * 40,
-        //         item.label,
-        //         { fontSize: '22px', fill: '#000', backgroundColor: '#fff' }
-        //     ).setInteractive();
-
-        //     btn.on('pointerdown', () => notifyPS(item.event));
-        //     btn.on('pointerover', () => btn.setStyle({ fill: '#00f' }));
-        //     btn.on('pointerout', () => btn.setStyle({ fill: '#000' }));
-        // });
     }
 }
 
@@ -243,38 +207,46 @@ class HUDScene extends Phaser.Scene {
     }
 
     create() {
-        const scene = this;
+        const W = this.sys.game.config.width;
+        const H = this.sys.game.config.height;
 
-        // Текст текущего города
-        this.cityText = scene.add.text(420, 20, "", {
+        const topHeight = H * 0.1;
+        const bottomHeight = H * 0.1;
+
+        // --- Верхняя панель ---
+        const topPanel = this.add.rectangle(0, 0, W, topHeight, 0x333333)
+            .setOrigin(0)
+            .setScrollFactor(0);
+
+        const cityText = this.add.text(20, topHeight / 2 - 12, "", {
             fontSize: "22px",
-            fill: "#fff",
-            backgroundColor: "rgba(0,0,0,0.5)"
+            fill: "#fff"
         }).setScrollFactor(0);
 
-        // Кнопка Меню
-        this.menuButton = scene.add.text(window.innerWidth - 120, 20, "Меню", {
+        // --- Нижняя панель ---
+        const bottomPanel = this.add.rectangle(0, H - bottomHeight, W, bottomHeight, 0x333333)
+            .setOrigin(0)
+            .setScrollFactor(0);
+
+        const menuButton = this.add.text(W - 120, H - bottomHeight / 2 - 12, "Меню", {
             fontSize: "22px",
             fill: "#fff",
-            backgroundColor: "#333"
+            backgroundColor: "#555"
         })
-        .setPadding(10)
+        .setPadding(8)
         .setInteractive()
         .setScrollFactor(0)
-        .on("pointerdown", () => {
-            notifyPS("menu:open");
-        });
+        .on("pointerdown", () => notifyPS("menu:open"));
 
-        // Обновление текста каждые 500 мс
+        // обновление текста
         this.time.addEvent({
             delay: 500,
             loop: true,
-            callback: () => {
-                this.cityText.setText("Город: " + currentCity);
-            }
+            callback: () => cityText.setText("Город: " + (currentCity ?? "—"))
         });
     }
 }
+
 
 
 
@@ -345,8 +317,6 @@ function createImageLayer(stage, mapData, layerName, loadedImageName){
     console.log("ERROR createImageLayer: imagelayer not found in tilemap" + layerName);
   }
 }
-
-
 
 
 // ================== Движение игрока ==================
