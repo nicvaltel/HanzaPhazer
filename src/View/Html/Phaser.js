@@ -10,9 +10,10 @@ export function _startGame() {
             target: 60,
             forceSetTimeOut: true
         },
-        scene: [BootScene, WorldScene, PortScene, TradeBookScene]
+        scene: [BootScene, WorldScene, PortScene, TradeBookScene, HUDScene]
     };
     new Phaser.Game(config);
+
 }
 
 // ================== Данные ==================
@@ -47,7 +48,9 @@ class BootScene extends Phaser.Scene {
     }
 
     create() {
+        // Запускаем HUD поверх остальных
         this.scene.start("WorldScene"); // после загрузки идем в мир
+        this.scene.launch("HUDScene");
     }
 }
 
@@ -231,6 +234,48 @@ class TradeBookScene extends Phaser.Scene {
         // });
     }
 }
+
+
+// ================== Сцена 4: HUD поверх всех ==================
+class HUDScene extends Phaser.Scene {
+    constructor() {
+        super({ key: "HUDScene", active: false });
+    }
+
+    create() {
+        const scene = this;
+
+        // Текст текущего города
+        this.cityText = scene.add.text(420, 20, "", {
+            fontSize: "22px",
+            fill: "#fff",
+            backgroundColor: "rgba(0,0,0,0.5)"
+        }).setScrollFactor(0);
+
+        // Кнопка Меню
+        this.menuButton = scene.add.text(window.innerWidth - 120, 20, "Меню", {
+            fontSize: "22px",
+            fill: "#fff",
+            backgroundColor: "#333"
+        })
+        .setPadding(10)
+        .setInteractive()
+        .setScrollFactor(0)
+        .on("pointerdown", () => {
+            notifyPS("menu:open");
+        });
+
+        // Обновление текста каждые 500 мс
+        this.time.addEvent({
+            delay: 500,
+            loop: true,
+            callback: () => {
+                this.cityText.setText("Город: " + currentCity);
+            }
+        });
+    }
+}
+
 
 
 // ================== Загрузка Tiled Map ==================
