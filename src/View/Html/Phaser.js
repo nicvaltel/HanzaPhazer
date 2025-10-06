@@ -35,7 +35,7 @@ class BootScene extends Phaser.Scene {
     preload() {
         this.load.image('map', 'assets/map.jpg');
         this.load.image('city', 'assets/city.png');
-        this.load.image('port', 'assets/port.jpg');
+        this.load.image('port', 'assets/tiles/port/port.jpg');
         this.load.image('tradebook', 'assets/tiles/trade-book/tradebook.png');
 
         
@@ -44,7 +44,9 @@ class BootScene extends Phaser.Scene {
         // Загружаем тайлсет как отдельные тайлы
         this.load.spritesheet("tiles-buttons-spritesheet", "assets/tiles/trade-book/buttons.png", { frameWidth: 32, frameHeight: 32 });
         // Загружаем саму карту книги
-        this.load.tilemapTiledJSON("map", "assets/tiles/trade-book/trade-book.json");
+        this.load.tilemapTiledJSON("map-trade-book", "assets/tiles/trade-book/trade-book.json");
+
+        this.load.tilemapTiledJSON("map-port", "assets/tiles/port/port.json");
     }
 
     create() {
@@ -145,13 +147,23 @@ class PortScene extends Phaser.Scene {
         // ограничиваем область рендера
         setupSceneViewport(scene);
 
-        // Фон порта
-        scene.add
-            .image(0, 0, 'port')
-            .setOrigin(0)
-            .setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height * 0.8);
+        const map = scene.make.tilemap({ key: "map-port" });
+        // const tilesetBtn = map.addTilesetImage("buttons", "tiles-buttons");
 
-        // Кнопка возврата на карту
+        // Получаем оригинальные данные карты
+        const mapData = scene.cache.tilemap.get("map-port").data;
+        
+        const groundImage = createImageLayer(scene, mapData, "background", "port");
+
+        // createAllButtons(scene,map, mapData,"buttons", tilesetBtn, "tiles-buttons-spritesheet", 32);
+
+        scene.add.text(20, 20, "Порт", {
+            fontSize: '28px',
+            fill: '#000',
+            backgroundColor: '#ddd'
+        });
+
+         // Кнопка возврата на карту
         const backButton = scene.add.text(
             20, 
             20,
@@ -188,7 +200,7 @@ class TradeBookScene extends Phaser.Scene {
         // ограничиваем область рендера
         setupSceneViewport(scene);
 
-        const map = scene.make.tilemap({ key: "map" });
+        const map = scene.make.tilemap({ key: "map-trade-book" });
         const tilesetBtn = map.addTilesetImage("buttons", "tiles-buttons");
 
         // // Тайловые слои
@@ -196,7 +208,7 @@ class TradeBookScene extends Phaser.Scene {
         // const layer02 = map.createLayer("tile-layer-02", tilesetBtn, 0, 0);
 
         // Получаем оригинальные данные карты
-        const mapData = scene.cache.tilemap.get("map").data;
+        const mapData = scene.cache.tilemap.get("map-trade-book").data;
         
         const groundImage = createImageLayer(scene, mapData, "image-background", "tradebook");
 

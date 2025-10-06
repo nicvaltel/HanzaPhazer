@@ -3,7 +3,7 @@
         "height": 4300,
         "width": 2
     },
-    "activeFile": "trade-book.tmx",
+    "activeFile": "",
     "expandedProjectPaths": [
     ],
     "fileStates": {
@@ -11,8 +11,8 @@
             "scale": 1.0430208333333333,
             "selectedLayer": 1,
             "viewCenter": {
-                "x": 475.54179566563465,
-                "y": 315.42994107660047
+                "x": 473.62428842504744,
+                "y": 314.4711874563068
             }
         },
         "trade-book.tmx#buttons": {
@@ -25,7 +25,6 @@
     "map.lastUsedFormat": "tmx",
     "map.layerDataFormat": null,
     "openFiles": [
-        "trade-book.tmx"
     ],
     "project": "trade-book.tiled-project",
     "recentFiles": [
