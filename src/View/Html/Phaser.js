@@ -33,8 +33,8 @@ class BootScene extends Phaser.Scene {
     }
 
     preload() {
-        this.load.image('map', 'assets/map.jpg');
-        this.load.image('city', 'assets/city.png');
+        this.load.image('world-map', 'assets/tiles/world-map/world-map.jpg');
+        this.load.image('city', 'assets/tiles/world-map/city.png');
         this.load.image('port', 'assets/tiles/port/port.jpg');
         this.load.image('tradebook', 'assets/tiles/trade-book/tradebook.png');
 
@@ -43,10 +43,11 @@ class BootScene extends Phaser.Scene {
         this.load.image("tiles-buttons", "assets/tiles/trade-book/buttons.png");
         // Загружаем тайлсет как отдельные тайлы
         this.load.spritesheet("tiles-buttons-spritesheet", "assets/tiles/trade-book/buttons.png", { frameWidth: 32, frameHeight: 32 });
-        // Загружаем саму карту книги
-        this.load.tilemapTiledJSON("map-trade-book", "assets/tiles/trade-book/trade-book.json");
 
+        // Загружаем tileset.json map
+        this.load.tilemapTiledJSON("map-trade-book", "assets/tiles/trade-book/trade-book.json");
         this.load.tilemapTiledJSON("map-port", "assets/tiles/port/port.json");
+        this.load.tilemapTiledJSON("map-world", "assets/tiles/world-map/world-map.json");
     }
 
     create() {
@@ -94,17 +95,25 @@ class WorldScene extends Phaser.Scene {
         super("WorldScene");
     }
 
-    create() {
+        create() {
         const scene = this;
 
         // ограничиваем область рендера
         setupSceneViewport(scene);
 
-        // Фон карты
-        scene.add
-            .image(0, 0, 'map')
-            .setOrigin(0)
-            .setDisplaySize(scene.sys.canvas.width, scene.sys.canvas.height * 0.8);
+        const map = scene.make.tilemap({ key: "map-world" });
+        // const tilesetBtn = map.addTilesetImage("buttons", "tiles-buttons");
+
+        // // Тайловые слои
+        // const layer01 = map.createLayer("tile-layer-01", tilesetBtn, 0, 0);
+        // const layer02 = map.createLayer("tile-layer-02", tilesetBtn, 0, 0);
+
+        // Получаем оригинальные данные карты
+        const mapData = scene.cache.tilemap.get("map-world").data;
+        
+        const groundImage = createImageLayer(scene, mapData, "background", "world-map");
+
+        // createAllButtons(scene,map, mapData,"buttons", tilesetBtn, "tiles-buttons-spritesheet", 32);
 
         // Города
         cities.forEach(city => {

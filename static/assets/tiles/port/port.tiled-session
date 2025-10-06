@@ -7,6 +7,14 @@
     "expandedProjectPaths": [
     ],
     "fileStates": {
+        "port.tmx": {
+            "scale": 1.0430208333333333,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 480.33556376710277,
+                "y": 320.22370917806853
+            }
+        }
     },
     "last.exportedFilePath": "/home/kolay/my/projects/Games/Hanza/HanzaPhaser/static/assets/tiles/port",
     "map.lastUsedExportFilter": "JSON map files (*.tmj *.json)",
@@ -16,5 +24,6 @@
     ],
     "project": "port.tiled-project",
     "recentFiles": [
+        "port.tmx"
     ]
 }
