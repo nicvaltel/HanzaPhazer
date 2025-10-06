@@ -48,20 +48,43 @@ class BootScene extends Phaser.Scene {
     }
 
     create() {
+        const game = this.sys.game;
         // Запускаем HUD поверх остальных
         this.scene.start("WorldScene"); // после загрузки идем в мир
         this.scene.launch("HUDScene");
+
+        // подписываемся на resize
+        window.addEventListener("resize", () => resizeAllScenes(game));
     }
 }
 
 
 function setupSceneViewport(scene) {
-    const W = scene.sys.game.config.width;
-    const H = scene.sys.game.config.height;
+    const W = scene.sys.game.scale.width;
+    const H = scene.sys.game.scale.height;
     const topOffset = H * 0.1;
     const playableHeight = H * 0.8;
-    scene.cameras.main.setViewport(0, topOffset, W, playableHeight);
+
+    if (scene.cameras && scene.cameras.main) {
+        scene.cameras.main.setViewport(0, topOffset, W, playableHeight);
+    }
 }
+
+function resizeAllScenes(game) {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    game.scale.resize(W, H);
+
+    // Обновляем все активные сцены
+    game.scene.getScenes(true).forEach(scene => {
+        if (scene.scene.key === "HUDScene") {
+            if (scene.resizeHUD) scene.resizeHUD(W, H);
+        } else {
+            setupSceneViewport(scene);
+        }
+    });
+}
+
 
 // ================== Сцена 1: Карта мира ==================
 class WorldScene extends Phaser.Scene {
@@ -210,44 +233,44 @@ class HUDScene extends Phaser.Scene {
         const W = this.sys.game.config.width;
         const H = this.sys.game.config.height;
 
-        const topHeight = H * 0.1;
-        const bottomHeight = H * 0.1;
+        // верх и низ
+        this.topPanel = this.add.rectangle(0, 0, W, H * 0.1, 0x333333).setOrigin(0);
+        this.bottomPanel = this.add.rectangle(0, H - H * 0.1, W, H * 0.1, 0x333333).setOrigin(0);
 
-        // --- Верхняя панель ---
-        const topPanel = this.add.rectangle(0, 0, W, topHeight, 0x333333)
-            .setOrigin(0)
-            .setScrollFactor(0);
+        // текст
+        this.cityText = this.add.text(20, H * 0.05 - 12, "", {
+            fontSize: "22px", fill: "#fff"
+        });
 
-        const cityText = this.add.text(20, topHeight / 2 - 12, "", {
-            fontSize: "22px",
-            fill: "#fff"
-        }).setScrollFactor(0);
-
-        // --- Нижняя панель ---
-        const bottomPanel = this.add.rectangle(0, H - bottomHeight, W, bottomHeight, 0x333333)
-            .setOrigin(0)
-            .setScrollFactor(0);
-
-        const menuButton = this.add.text(W - 120, H - bottomHeight / 2 - 12, "Меню", {
+        // кнопка меню
+        this.menuButton = this.add.text(W - 120, H - H * 0.05 - 12, "Меню", {
             fontSize: "22px",
             fill: "#fff",
             backgroundColor: "#555"
         })
         .setPadding(8)
         .setInteractive()
-        .setScrollFactor(0)
         .on("pointerdown", () => notifyPS("menu:open"));
 
-        // обновление текста
+        // таймер обновления города
         this.time.addEvent({
             delay: 500,
             loop: true,
-            callback: () => cityText.setText("Город: " + (currentCity ?? "—"))
+            callback: () => this.cityText.setText("Город: " + (currentCity ?? "—"))
         });
     }
+
+    // функция обновления размеров HUD
+    resizeHUD(W, H) {
+        const topH = H * 0.1;
+        const bottomH = H * 0.1;
+
+        this.topPanel.setSize(W, topH);
+        this.bottomPanel.setPosition(0, H - bottomH).setSize(W, bottomH);
+        this.cityText.setY(topH / 2 - 12);
+        this.menuButton.setPosition(W - 120, H - bottomH / 2 - 12);
+    }
 }
-
-
 
 
 // ================== Загрузка Tiled Map ==================
