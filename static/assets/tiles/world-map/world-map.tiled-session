@@ -3,10 +3,21 @@
         "height": 4300,
         "width": 2
     },
-    "activeFile": "",
+    "activeFile": "world-map.tmx",
     "expandedProjectPaths": [
     ],
     "fileStates": {
+        "world-map.tmx": {
+            "scale": 1,
+            "selectedLayer": 1,
+            "viewCenter": {
+                "x": 572.5,
+                "y": 401
+            }
+        },
+        "world-map.tmx#city-buttons": {
+            "scaleInDock": 1
+        }
     },
     "last.exportedFilePath": "/home/kolay/my/projects/Games/Hanza/HanzaPhaser/static/assets/tiles/world-map",
     "last.imagePath": "/home/kolay/my/projects/Games/Hanza/HanzaPhaser/static/assets/tiles/world-map",
@@ -16,9 +27,11 @@
     "map.layerDataFormat": null,
     "map.width": 40,
     "openFiles": [
+        "world-map.tmx"
     ],
     "project": "world-map.tiled-project",
     "recentFiles": [
+        "world-map.tmx"
     ],
     "tileset.embedInMap": true
 }

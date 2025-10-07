@@ -124,6 +124,18 @@
                  "width":32,
                  "x":607,
                  "y":538
+                }, 
+                {
+                 "gid":2,
+                 "height":32,
+                 "id":11,
+                 "name":"portAustralia",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":32,
+                 "x":1142,
+                 "y":642
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -132,7 +144,7 @@
          "y":0
         }],
  "nextlayerid":4,
- "nextobjectid":11,
+ "nextobjectid":12,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.10.1",

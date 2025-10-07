@@ -110,7 +110,9 @@ class WorldScene extends Phaser.Scene {
         const groundImage = createImageLayer(scene, mapData, "background", "world-map");
 
         const tilesetPortsBtn = map.addTilesetImage("city-buttons", "tiles-city-buttons");
-        createAllButtons(scene,map, mapData,"ports", tilesetPortsBtn, "tiles-city-buttons-spritesheet", tileH);
+        createAllButtons(scene,map, mapData,"ports", tilesetPortsBtn, "tiles-city-buttons-spritesheet", tileH, 
+            (port) => {movePlayerToPort(scene, port.x + tileW/2.0, port.y - tileH/2.0, port.name);}
+        );
 
         // Города
         cities.forEach(city => {
@@ -217,7 +219,7 @@ class TradeBookScene extends Phaser.Scene {
         
         const groundImage = createImageLayer(scene, mapData, "image-background", "tradebook");
 
-        createAllButtons(scene,map, mapData,"buttons", tilesetBtn, "tiles-buttons-spritesheet", tileH);
+        createAllButtons(scene,map, mapData,"buttons", tilesetBtn, "tiles-buttons-spritesheet", tileH, () => {});
 
         scene.add.text(20, 20, "Торговая книга", {
             fontSize: '28px',
@@ -285,7 +287,7 @@ class HUDScene extends Phaser.Scene {
 // layerName :: String
 // tilesetSpriteSheetName :: String
 // tileHeight :: Int
-function createAllButtons(stage, map, mapData, layerName, tilesetBtn, tilesetSpriteSheetName, tileHeight){
+function createAllButtons(stage, map, mapData, layerName, tilesetBtn, tilesetSpriteSheetName, tileHeight, clickAditionalAction){
   const layer = mapData.layers.find(l => l.type === "objectgroup" && l.name === layerName);
   for (let obj of layer.objects){
     createButton(
@@ -296,7 +298,11 @@ function createAllButtons(stage, map, mapData, layerName, tilesetBtn, tilesetSpr
         tilesetBtn, 
         tilesetSpriteSheetName, 
         tileHeight, 
-        () => notifyPS(obj.name)
+        // () => notifyPS(obj.name)
+        event => {
+            clickAditionalAction(obj);
+            notifyPS(obj.name);
+        }
     );
   }
 }
@@ -310,15 +316,15 @@ function createAllButtons(stage, map, mapData, layerName, tilesetBtn, tilesetSpr
 // tilesetSpreadsheet = this.load.spritesheet("tiles-buttons-spritesheet", "tiles/buttons.png", { frameWidth: 32, frameHeight: 32 });; 
 // tilesetSpriteSheetName :: String
 // tileHeight :: Int
-// clickFunc = () => console.log("BUY GRAIN CLICKED!")
-function createButton(stage, map, layerName, btnName, tilesetAll, tilesetSpriteSheetName, tileHeight, clickFunc){
+// clickAction = () => console.log("BUY GRAIN CLICKED!")
+function createButton(stage, map, layerName, btnName, tilesetAll, tilesetSpriteSheetName, tileHeight, clickAction){
   const btn = map.findObject(layerName, obj => obj.name === btnName);
   if (btn){
     const tileIndex = btn.gid - tilesetAll.firstgid;
     const button = stage.add.image(btn.x, btn.y - tileHeight, tilesetSpriteSheetName, tileIndex)
       .setOrigin(0, 0)
       .setInteractive();    
-    button.on("pointerdown", clickFunc);
+    button.on("pointerdown", clickAction);
   } else {
     console.log("ERROR addButton: object not found in tilemap: layerName = " + layerName + " objectName = " + btnName);
   }
@@ -358,6 +364,20 @@ function movePlayerTo(scene, city) {
         ease: 'Power2',
         onComplete: () => {
             currentCity = city.name;
+            console.log(`Игрок переместился в ${currentCity}`);
+        }
+    });
+}
+
+function movePlayerToPort(scene, portX, portY, portName) {
+    scene.tweens.add({
+        targets: player,
+        x: portX,
+        y: portY,
+        duration: 1000,
+        ease: 'Power2',
+        onComplete: () => {
+            currentCity = portName;
             console.log(`Игрок переместился в ${currentCity}`);
         }
     });
