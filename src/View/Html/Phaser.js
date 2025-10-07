@@ -22,6 +22,14 @@ export function _startGame() {
 
 
 // ================== Данные ==================
+
+// Волшебные константы
+const topHudH = 1.0/30.0;
+const bottomHudH = 4.0/30.0;
+const mainScreenH = 25.0/30.0;
+const tileW = 32;
+const tileH = 32;
+
 let currentCity = null;
 let player = null;
 
@@ -30,6 +38,7 @@ const cities = [
     {name: 'Париж', x: 400, y: 250},
     {name: 'Нью-Йорк', x: 100, y: 200},
 ];
+
 
 
 class BootScene extends Phaser.Scene {
@@ -47,7 +56,7 @@ class BootScene extends Phaser.Scene {
         // Загружаем тайлсет
         this.load.image("tiles-buttons", "assets/tiles/trade-book/buttons.png");
         // Загружаем тайлсет как отдельные тайлы
-        this.load.spritesheet("tiles-buttons-spritesheet", "assets/tiles/trade-book/buttons.png", { frameWidth: 32, frameHeight: 32 });
+        this.load.spritesheet("tiles-buttons-spritesheet", "assets/tiles/trade-book/buttons.png", { frameWidth: tileW, frameHeight: tileH });
 
         // Загружаем tileset.json map
         this.load.tilemapTiledJSON("map-trade-book", "assets/tiles/trade-book/trade-book.json");
@@ -61,8 +70,6 @@ class BootScene extends Phaser.Scene {
         this.scene.start("WorldScene"); // после загрузки идем в мир
         this.scene.launch("HUDScene");
 
-        // // подписываемся на resize
-        // window.addEventListener("resize", () => resizeAllScenes(game));
     }
 }
 
@@ -70,29 +77,13 @@ class BootScene extends Phaser.Scene {
 function setupSceneViewport(scene) {
     const W = scene.sys.game.scale.width;
     const H = scene.sys.game.scale.height;
-    const topOffset = H * 1.0/30.0;
-    const playableHeight = H * 25.0/30.0;
+    const topOffset = H * topHudH;
+    const playableHeight = H * mainScreenH;
 
     if (scene.cameras && scene.cameras.main) {
         scene.cameras.main.setViewport(0, topOffset, W, playableHeight);
     }
 }
-
-// function resizeAllScenes(game) {
-//     const W = window.innerWidth;
-//     const H = window.innerHeight;
-//     game.scale.resize(W, H);
-
-//     // Обновляем все активные сцены
-//     game.scene.getScenes(true).forEach(scene => {
-//         if (scene.scene.key === "HUDScene") {
-//             if (scene.resizeHUD) scene.resizeHUD(W, H);
-//         } else {
-//             setupSceneViewport(scene);
-//         }
-//     });
-// }
-
 
 // ================== Сцена 1: Карта мира ==================
 class WorldScene extends Phaser.Scene {
@@ -107,18 +98,14 @@ class WorldScene extends Phaser.Scene {
         setupSceneViewport(scene);
 
         const map = scene.make.tilemap({ key: "map-world" });
-        // const tilesetBtn = map.addTilesetImage("buttons", "tiles-buttons");
 
         // // Тайловые слои
         // const layer01 = map.createLayer("tile-layer-01", tilesetBtn, 0, 0);
-        // const layer02 = map.createLayer("tile-layer-02", tilesetBtn, 0, 0);
 
         // Получаем оригинальные данные карты
         const mapData = scene.cache.tilemap.get("map-world").data;
         
         const groundImage = createImageLayer(scene, mapData, "background", "world-map");
-
-        // createAllButtons(scene,map, mapData,"buttons", tilesetBtn, "tiles-buttons-spritesheet", 32);
 
         // Города
         cities.forEach(city => {
@@ -219,7 +206,6 @@ class TradeBookScene extends Phaser.Scene {
 
         // // Тайловые слои
         // const layer01 = map.createLayer("tile-layer-01", tilesetBtn, 0, 0);
-        // const layer02 = map.createLayer("tile-layer-02", tilesetBtn, 0, 0);
 
         // Получаем оригинальные данные карты
         const mapData = scene.cache.tilemap.get("map-trade-book").data;
@@ -227,7 +213,7 @@ class TradeBookScene extends Phaser.Scene {
         const groundImage = createImageLayer(scene, mapData, "image-background", "tradebook");
 
         // const buyGrainBtn = createButton(this, map, "object-layer-03", "btn-buy-grain", tilesetBtn, "tiles-buttons-spritesheet", 32, () => console.log("BUY GRAIN CLICKED!!!"));
-        createAllButtons(scene,map, mapData,"buttons", tilesetBtn, "tiles-buttons-spritesheet", 32);
+        createAllButtons(scene,map, mapData,"buttons", tilesetBtn, "tiles-buttons-spritesheet", tileH);
 
         scene.add.text(20, 20, "Торговая книга", {
             fontSize: '28px',
@@ -260,8 +246,8 @@ class HUDScene extends Phaser.Scene {
         const H = this.sys.game.config.height;
 
         // верх и низ
-        this.topPanel = this.add.rectangle(0, 0, W, H * 1.0/30.0, 0x333333).setOrigin(0);
-        this.bottomPanel = this.add.rectangle(0, H - H * 4.0/30.0, W, H * 4.0/30.0, 0x333333).setOrigin(0);
+        this.topPanel = this.add.rectangle(0, 0, W, H * topHudH, 0x333333).setOrigin(0);
+        this.bottomPanel = this.add.rectangle(0, H - H * bottomHudH, W, H * bottomHudH, 0x333333).setOrigin(0);
 
         // текст
         this.cityText = this.add.text(20, H * 0.05 - 12, "", {
@@ -285,17 +271,6 @@ class HUDScene extends Phaser.Scene {
             callback: () => this.cityText.setText("Город: " + (currentCity ?? "—"))
         });
     }
-
-    // // функция обновления размеров HUD
-    // resizeHUD(W, H) {
-    //     const topH = H * 1.0/30.0;
-    //     const bottomH = H * 4.0/30.0;
-
-    //     this.topPanel.setSize(W, topH);
-    //     this.bottomPanel.setPosition(0, H - bottomH).setSize(W, bottomH);
-    //     this.cityText.setY(topH / 2 - 12);
-    //     this.menuButton.setPosition(W - 120, H - bottomH / 2 - 12);
-    // }
 }
 
 
