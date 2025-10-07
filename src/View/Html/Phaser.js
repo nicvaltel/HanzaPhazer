@@ -55,8 +55,10 @@ class BootScene extends Phaser.Scene {
         
         // Загружаем тайлсет
         this.load.image("tiles-buttons", "assets/tiles/trade-book/buttons.png");
+        this.load.image("tiles-city-buttons", "assets/tiles/world-map/city-buttons.png");
         // Загружаем тайлсет как отдельные тайлы
         this.load.spritesheet("tiles-buttons-spritesheet", "assets/tiles/trade-book/buttons.png", { frameWidth: tileW, frameHeight: tileH });
+        this.load.spritesheet("tiles-city-buttons-spritesheet", "assets/tiles/world-map/city-buttons.png", { frameWidth: tileW, frameHeight: tileH });
 
         // Загружаем tileset.json map
         this.load.tilemapTiledJSON("map-trade-book", "assets/tiles/trade-book/trade-book.json");
@@ -106,6 +108,9 @@ class WorldScene extends Phaser.Scene {
         const mapData = scene.cache.tilemap.get("map-world").data;
         
         const groundImage = createImageLayer(scene, mapData, "background", "world-map");
+
+        const tilesetPortsBtn = map.addTilesetImage("city-buttons", "tiles-city-buttons");
+        createAllButtons(scene,map, mapData,"ports", tilesetPortsBtn, "tiles-city-buttons-spritesheet", tileH);
 
         // Города
         cities.forEach(city => {
@@ -212,7 +217,6 @@ class TradeBookScene extends Phaser.Scene {
         
         const groundImage = createImageLayer(scene, mapData, "image-background", "tradebook");
 
-        // const buyGrainBtn = createButton(this, map, "object-layer-03", "btn-buy-grain", tilesetBtn, "tiles-buttons-spritesheet", 32, () => console.log("BUY GRAIN CLICKED!!!"));
         createAllButtons(scene,map, mapData,"buttons", tilesetBtn, "tiles-buttons-spritesheet", tileH);
 
         scene.add.text(20, 20, "Торговая книга", {

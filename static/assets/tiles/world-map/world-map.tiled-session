@@ -9,6 +9,7 @@
     "fileStates": {
     },
     "last.exportedFilePath": "/home/kolay/my/projects/Games/Hanza/HanzaPhaser/static/assets/tiles/world-map",
+    "last.imagePath": "/home/kolay/my/projects/Games/Hanza/HanzaPhaser/static/assets/tiles/world-map",
     "map.height": 25,
     "map.lastUsedExportFilter": "JSON map files (*.tmj *.json)",
     "map.lastUsedFormat": "tmx",
@@ -18,5 +19,6 @@
     ],
     "project": "world-map.tiled-project",
     "recentFiles": [
-    ]
+    ],
+    "tileset.embedInMap": true
 }

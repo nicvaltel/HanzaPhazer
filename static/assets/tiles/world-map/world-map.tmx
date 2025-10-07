@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.10.1" orientation="orthogonal" renderorder="right-down" width="40" height="25" tilewidth="32" tileheight="32" infinite="0" nextlayerid="3" nextobjectid="1">
+<map version="1.10" tiledversion="1.10.1" orientation="orthogonal" renderorder="right-down" width="40" height="25" tilewidth="32" tileheight="32" infinite="0" nextlayerid="4" nextobjectid="11">
+ <editorsettings>
+  <export target="world-map.json" format="json"/>
+ </editorsettings>
+ <tileset firstgid="1" name="city-buttons" tilewidth="32" tileheight="32" tilecount="2" columns="2">
+  <image source="city-buttons.png" width="64" height="32"/>
+ </tileset>
  <imagelayer id="2" name="background">
   <image source="world-map.jpg" width="1280" height="800"/>
  </imagelayer>
+ <objectgroup id="3" name="ports">
+  <object id="1" name="portRussia" gid="2" x="677" y="200" width="32" height="32"/>
+  <object id="2" name="portUSA" gid="2" x="267" y="298" width="32" height="32"/>
+  <object id="3" name="portIndia" gid="2" x="879" y="397" width="32" height="32"/>
+  <object id="4" name="portChina" gid="2" x="1020" y="353" width="32" height="32"/>
+  <object id="5" name="portBrazil" gid="2" x="416" y="508" width="32" height="32"/>
+  <object id="6" name="portPeru" gid="2" x="262" y="551" width="32" height="32"/>
+  <object id="7" name="portCanada" gid="2" x="133" y="222" width="32" height="32"/>
+  <object id="8" name="portEngland" gid="2" x="538" y="207" width="32" height="32"/>
+  <object id="9" name="portAngola" gid="2" x="607" y="538" width="32" height="32"/>
+ </objectgroup>
 </map>
