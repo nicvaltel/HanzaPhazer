@@ -65,8 +65,8 @@ class BootScene extends Phaser.Scene {
 function setupSceneViewport(scene) {
     const W = scene.sys.game.scale.width;
     const H = scene.sys.game.scale.height;
-    const topOffset = H * 0.1;
-    const playableHeight = H * 0.8;
+    const topOffset = H * 1.0/30.0;
+    const playableHeight = H * 25.0/30.0;
 
     if (scene.cameras && scene.cameras.main) {
         scene.cameras.main.setViewport(0, topOffset, W, playableHeight);
@@ -255,8 +255,8 @@ class HUDScene extends Phaser.Scene {
         const H = this.sys.game.config.height;
 
         // верх и низ
-        this.topPanel = this.add.rectangle(0, 0, W, H * 0.1, 0x333333).setOrigin(0);
-        this.bottomPanel = this.add.rectangle(0, H - H * 0.1, W, H * 0.1, 0x333333).setOrigin(0);
+        this.topPanel = this.add.rectangle(0, 0, W, H * 1.0/30.0, 0x333333).setOrigin(0);
+        this.bottomPanel = this.add.rectangle(0, H - H * 4.0/30.0, W, H * 4.0/30.0, 0x333333).setOrigin(0);
 
         // текст
         this.cityText = this.add.text(20, H * 0.05 - 12, "", {
@@ -283,8 +283,8 @@ class HUDScene extends Phaser.Scene {
 
     // функция обновления размеров HUD
     resizeHUD(W, H) {
-        const topH = H * 0.1;
-        const bottomH = H * 0.1;
+        const topH = H * 1.0/30.0;
+        const bottomH = H * 4.0/30.0;
 
         this.topPanel.setSize(W, topH);
         this.bottomPanel.setPosition(0, H - bottomH).setSize(W, bottomH);
@@ -346,21 +346,38 @@ function createButton(stage, map, layerName, btnName, tilesetAll, tilesetSpriteS
 // layerName :: String
 // stage :: this
 // loadedImageName :: String
-function createImageLayer(stage, mapData, layerName, loadedImageName){
+function createImageLayer(stage, mapData, layerName, loadedImageName) {
     // Находим Image Layer
-  const imageLayerData = mapData.layers.find(l => l.type === "imagelayer" && l.name === layerName);
-  if (imageLayerData) {
-    // Добавляем изображение на сцену
-    const img = stage.add.image(imageLayerData.offsetx, imageLayerData.offsety, loadedImageName);
-    img.setOrigin(0, 0);
-    img.setAlpha(imageLayerData.opacity);
-    img.setVisible(imageLayerData.visible);
-    img.setDepth(-1); // чтобы было под тайлами
-    return img;
-  } else {
-    console.log("ERROR createImageLayer: imagelayer not found in tilemap" + layerName);
-  }
+    const imageLayerData = mapData.layers.find(
+        l => l.type === "imagelayer" && l.name === layerName
+    );
+    if (imageLayerData) {
+        const img = stage.add.image(0, imageLayerData.offsety || 0, loadedImageName);
+        img.setOrigin(0, 0);
+        img.setAlpha(imageLayerData.opacity ?? 1);
+        img.setVisible(imageLayerData.visible ?? true);
+        img.setDepth(-1); // под тайлами
+
+        // Центрирование по горизонтали после того, как Phaser знает размеры текстуры
+        img.once('texturecomplete', () => {
+            const canvasWidth = stage.sys.canvas.width;
+            const offsetX = (canvasWidth - img.width) / 2;
+            img.setX(offsetX);
+        });
+
+        // если текстура уже готова (Phaser 3.60+)
+        if (img.texture.key !== '__MISSING') {
+            const canvasWidth = stage.sys.canvas.width;
+            const offsetX = (canvasWidth - img.width) / 2;
+            img.setX(offsetX);
+        }
+
+        return img;
+    } else {
+        console.log("ERROR createImageLayer: imagelayer not found in tilemap " + layerName);
+    }
 }
+
 
 
 // ================== Движение игрока ==================
