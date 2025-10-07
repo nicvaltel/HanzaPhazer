@@ -33,13 +33,6 @@ const tileH = 32;
 let currentCity = null;
 let player = null;
 
-const cities = [
-    {name: 'Москва', x: 800, y: 300},
-    {name: 'Париж', x: 400, y: 250},
-    {name: 'Нью-Йорк', x: 100, y: 200},
-];
-
-
 
 class BootScene extends Phaser.Scene {
     constructor() {
@@ -48,7 +41,6 @@ class BootScene extends Phaser.Scene {
 
     preload() {
         this.load.image('world-map', 'assets/tiles/world-map/world-map.jpg');
-        this.load.image('city', 'assets/tiles/world-map/city.png');
         this.load.image('port', 'assets/tiles/port/port.jpg');
         this.load.image('tradebook', 'assets/tiles/trade-book/tradebook.png');
 
@@ -114,17 +106,12 @@ class WorldScene extends Phaser.Scene {
             (port) => {movePlayerToPort(scene, port.x + tileW/2.0, port.y - tileH/2.0, port.name);}
         );
 
-        // Города
-        cities.forEach(city => {
-            const button = scene.add.image(city.x, city.y, 'city')
-                .setInteractive()
-                .setScale(0.05);
-            button.on('pointerdown', () => movePlayerTo(scene, city));
-        });
-
+        
+        const portLayer = mapData.layers.find(l => l.type === "objectgroup" && l.name === "ports");
+        const startPort = portLayer.objects[0];
         // Игрок
-        player = scene.add.circle(cities[0].x, cities[0].y, 15, 0x00ff00);
-        currentCity = cities[0].name;
+        player = scene.add.circle(startPort.x + tileW/2.0, startPort.y - tileH/2.0, 15, 0x00ff00);
+        currentCity = startPort.name;
 
         // Текст текущего города
         scene.cityText = scene.add.text( 20, 20, 'Текущий город: ' + currentCity, { fontSize: '24px', fill: '#412d2dff' });
@@ -355,20 +342,6 @@ function createImageLayer(stage, mapData, layerName, loadedImageName){
 
 
 // ================== Движение игрока ==================
-function movePlayerTo(scene, city) {
-    scene.tweens.add({
-        targets: player,
-        x: city.x,
-        y: city.y,
-        duration: 1000,
-        ease: 'Power2',
-        onComplete: () => {
-            currentCity = city.name;
-            console.log(`Игрок переместился в ${currentCity}`);
-        }
-    });
-}
-
 function movePlayerToPort(scene, portX, portY, portName) {
     scene.tweens.add({
         targets: player,
