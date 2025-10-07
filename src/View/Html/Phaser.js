@@ -4,15 +4,20 @@ import * as Phaser from "phaser";
 export function _startGame() {
     const config = {
         type: Phaser.CANVAS,
-        width: window.innerWidth,
-        height: window.innerHeight,
-        fps: { 
-            target: 60, 
-            forceSetTimeOut: true 
+        width: 1280,      // базовое логическое разрешение
+        height: 960,
+        scale: {
+            mode: Phaser.Scale.FIT, // сохраняет пропорции, подгоняя под экран
+            autoCenter: Phaser.Scale.CENTER_BOTH, // центрирует по горизонтали и вертикали
+        },
+        fps: {
+            target: 60,
+            forceSetTimeOut: true
         },
         scene: [BootScene, WorldScene, PortScene, TradeBookScene, HUDScene]
     };
-    new Phaser.Game(config);
+
+    const game = new Phaser.Game(config);
 }
 
 
@@ -56,8 +61,8 @@ class BootScene extends Phaser.Scene {
         this.scene.start("WorldScene"); // после загрузки идем в мир
         this.scene.launch("HUDScene");
 
-        // подписываемся на resize
-        window.addEventListener("resize", () => resizeAllScenes(game));
+        // // подписываемся на resize
+        // window.addEventListener("resize", () => resizeAllScenes(game));
     }
 }
 
@@ -73,20 +78,20 @@ function setupSceneViewport(scene) {
     }
 }
 
-function resizeAllScenes(game) {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    game.scale.resize(W, H);
+// function resizeAllScenes(game) {
+//     const W = window.innerWidth;
+//     const H = window.innerHeight;
+//     game.scale.resize(W, H);
 
-    // Обновляем все активные сцены
-    game.scene.getScenes(true).forEach(scene => {
-        if (scene.scene.key === "HUDScene") {
-            if (scene.resizeHUD) scene.resizeHUD(W, H);
-        } else {
-            setupSceneViewport(scene);
-        }
-    });
-}
+//     // Обновляем все активные сцены
+//     game.scene.getScenes(true).forEach(scene => {
+//         if (scene.scene.key === "HUDScene") {
+//             if (scene.resizeHUD) scene.resizeHUD(W, H);
+//         } else {
+//             setupSceneViewport(scene);
+//         }
+//     });
+// }
 
 
 // ================== Сцена 1: Карта мира ==================
@@ -281,16 +286,16 @@ class HUDScene extends Phaser.Scene {
         });
     }
 
-    // функция обновления размеров HUD
-    resizeHUD(W, H) {
-        const topH = H * 1.0/30.0;
-        const bottomH = H * 4.0/30.0;
+    // // функция обновления размеров HUD
+    // resizeHUD(W, H) {
+    //     const topH = H * 1.0/30.0;
+    //     const bottomH = H * 4.0/30.0;
 
-        this.topPanel.setSize(W, topH);
-        this.bottomPanel.setPosition(0, H - bottomH).setSize(W, bottomH);
-        this.cityText.setY(topH / 2 - 12);
-        this.menuButton.setPosition(W - 120, H - bottomH / 2 - 12);
-    }
+    //     this.topPanel.setSize(W, topH);
+    //     this.bottomPanel.setPosition(0, H - bottomH).setSize(W, bottomH);
+    //     this.cityText.setY(topH / 2 - 12);
+    //     this.menuButton.setPosition(W - 120, H - bottomH / 2 - 12);
+    // }
 }
 
 
@@ -346,36 +351,20 @@ function createButton(stage, map, layerName, btnName, tilesetAll, tilesetSpriteS
 // layerName :: String
 // stage :: this
 // loadedImageName :: String
-function createImageLayer(stage, mapData, layerName, loadedImageName) {
+function createImageLayer(stage, mapData, layerName, loadedImageName){
     // Находим Image Layer
-    const imageLayerData = mapData.layers.find(
-        l => l.type === "imagelayer" && l.name === layerName
-    );
-    if (imageLayerData) {
-        const img = stage.add.image(0, imageLayerData.offsety || 0, loadedImageName);
-        img.setOrigin(0, 0);
-        img.setAlpha(imageLayerData.opacity ?? 1);
-        img.setVisible(imageLayerData.visible ?? true);
-        img.setDepth(-1); // под тайлами
-
-        // Центрирование по горизонтали после того, как Phaser знает размеры текстуры
-        img.once('texturecomplete', () => {
-            const canvasWidth = stage.sys.canvas.width;
-            const offsetX = (canvasWidth - img.width) / 2;
-            img.setX(offsetX);
-        });
-
-        // если текстура уже готова (Phaser 3.60+)
-        if (img.texture.key !== '__MISSING') {
-            const canvasWidth = stage.sys.canvas.width;
-            const offsetX = (canvasWidth - img.width) / 2;
-            img.setX(offsetX);
-        }
-
-        return img;
-    } else {
-        console.log("ERROR createImageLayer: imagelayer not found in tilemap " + layerName);
-    }
+  const imageLayerData = mapData.layers.find(l => l.type === "imagelayer" && l.name === layerName);
+  if (imageLayerData) {
+    // Добавляем изображение на сцену
+    const img = stage.add.image(imageLayerData.offsetx, imageLayerData.offsety, loadedImageName);
+    img.setOrigin(0, 0);
+    img.setAlpha(imageLayerData.opacity);
+    img.setVisible(imageLayerData.visible);
+    img.setDepth(-1); // чтобы было под тайлами
+    return img;
+  } else {
+    console.log("ERROR createImageLayer: imagelayer not found in tilemap" + layerName);
+  }
 }
 
 
