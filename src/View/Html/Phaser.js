@@ -88,6 +88,9 @@ class WorldScene extends Phaser.Scene {
         create() {
         const scene = this;
 
+        // Отключаем правое меню для всей сцены
+        this.input.mouse.disableContextMenu();
+
         // ограничиваем область рендера
         setupSceneViewport(scene);
 
@@ -110,7 +113,7 @@ class WorldScene extends Phaser.Scene {
         const portLayer = mapData.layers.find(l => l.type === "objectgroup" && l.name === "ports");
         const startPort = portLayer.objects[0];
         // Игрок
-        player = scene.add.circle(startPort.x + tileW/2.0, startPort.y - tileH/2.0, 15, 0x00ff00);
+        player = scene.add.circle(startPort.x + tileW/2.0, startPort.y - tileH/2.0, 10, 0x00ff00);
         currentCity = startPort.name;
 
         // Текст текущего города
@@ -138,6 +141,9 @@ class PortScene extends Phaser.Scene {
 
     create() {
         const scene = this;
+
+        // Отключаем правое меню для всей сцены
+        this.input.mouse.disableContextMenu();
 
         // ограничиваем область рендера
         setupSceneViewport(scene);
@@ -190,6 +196,10 @@ class TradeBookScene extends Phaser.Scene {
     }
 
     create() {
+
+        // Отключаем правое меню для всей сцены
+        this.input.mouse.disableContextMenu();
+
         const scene = this;
 
         // ограничиваем область рендера
