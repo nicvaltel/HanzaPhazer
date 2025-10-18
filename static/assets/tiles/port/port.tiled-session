@@ -3,16 +3,25 @@
         "height": 4300,
         "width": 2
     },
-    "activeFile": "",
+    "activeFile": "port.tmx",
     "expandedProjectPaths": [
+        "."
     ],
     "fileStates": {
-        "port.tmx": {
-            "scale": 1.0430208333333333,
+        "port.json": {
+            "scale": 1.1241666666666665,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 480.33556376710277,
-                "y": 320.22370917806853
+                "x": 480.355819125278,
+                "y": 320.23721275018534
+            }
+        },
+        "port.tmx": {
+            "scale": 0.5,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 612,
+                "y": 402
             }
         }
     },
@@ -21,9 +30,11 @@
     "map.lastUsedFormat": "tmx",
     "map.layerDataFormat": null,
     "openFiles": [
+        "port.tmx"
     ],
     "project": "port.tiled-project",
     "recentFiles": [
-        "port.tmx"
+        "port.tmx",
+        "port.json"
     ]
 }
