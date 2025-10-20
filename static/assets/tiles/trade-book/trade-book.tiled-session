@@ -3,16 +3,28 @@
         "height": 4300,
         "width": 2
     },
-    "activeFile": "",
+    "activeFile": "trade-book.tmx",
     "expandedProjectPaths": [
+        "."
     ],
     "fileStates": {
-        "trade-book.tmx": {
-            "scale": 1.0430208333333333,
-            "selectedLayer": 1,
+        "trade-book.json": {
+            "scale": 0.669453125,
+            "selectedLayer": 0,
             "viewCenter": {
-                "x": 473.62428842504744,
-                "y": 314.4711874563068
+                "x": 640.8215661103981,
+                "y": 478.00210059516866
+            }
+        },
+        "trade-book.json#buttons": {
+            "scaleInDock": 1
+        },
+        "trade-book.tmx": {
+            "scale": 0.5,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 658,
+                "y": 622
             }
         },
         "trade-book.tmx#buttons": {
@@ -25,10 +37,12 @@
     "map.lastUsedFormat": "tmx",
     "map.layerDataFormat": null,
     "openFiles": [
+        "trade-book.tmx"
     ],
     "project": "trade-book.tiled-project",
     "recentFiles": [
-        "trade-book.tmx"
+        "trade-book.tmx",
+        "trade-book.json"
     ],
     "tileset.embedInMap": true
 }

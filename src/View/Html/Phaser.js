@@ -42,7 +42,7 @@ class BootScene extends Phaser.Scene {
     preload() {
         this.load.image('world-map', 'assets/tiles/world-map/world-map.jpg');
         this.load.image('port', 'assets/tiles/port/port.jpg');
-        this.load.image('tradebook', 'assets/tiles/trade-book/tradebook.png');
+        this.load.image('tradebook', 'assets/tiles/trade-book/tradebook.webp');
 
         
         // Загружаем тайлсет
